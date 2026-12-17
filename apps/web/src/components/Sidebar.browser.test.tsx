@@ -145,6 +145,26 @@ describe("sidebar header new thread", () => {
       </SidebarProvider>,
     );
 
+    if (scenario.mode === "boring") {
+      const storageKey = "atelier.project-spaces.v1";
+      stack.defer(() => localStorage.removeItem(storageKey));
+      const projectRow = screen.container.querySelector('[data-testid="sidebar-project-folder"]');
+      expect(projectRow).not.toBeNull();
+      const pro = screen.getByRole("button", { name: /Pro 0/ });
+      const dataTransfer = new DataTransfer();
+      await act(async () => {
+        projectRow!.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer }));
+        pro.element().dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
+      });
+      const assigned = screen.getByRole("button", { name: /Pro 1/ });
+      await userEvent.click(assigned);
+      expect(screen.container.querySelector('[data-testid="sidebar-project-folder"]')).toBeNull();
+      expect(localStorage.getItem(storageKey)).toContain('"collapsed":true');
+      await userEvent.click(assigned);
+      expect(
+        screen.container.querySelector('[data-testid="sidebar-project-folder"]'),
+      ).not.toBeNull();
+    }
     await userEvent.click(screen.getByRole("button", { name: "New thread", exact: true }), {
       modifiers: scenario.shift ? ["Shift"] : [],
     });
