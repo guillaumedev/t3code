@@ -1,6 +1,6 @@
 import { T, useGT } from "gt-react";
 import { useState } from "react";
-import { initialSpaces, removeSpace, unassigned, type Space, type Spaces } from "./spaceModel";
+import { matchesSpace, initialSpaces, removeSpace, unassigned, type Spaces } from "./spaceModel";
 
 const storageKey = "atelier.project-spaces.v1";
 export const projectMime = "application/x-atelier-project";
@@ -22,25 +22,39 @@ export function useSpaces() {
     if (key && state.rows.some((row) => row.id === id))
       save({ ...state, assignments: { ...state.assignments, [key]: id } });
   }
-  return { state, save, assign };
+  const [selected, setSelected] = useState(() => localStorage.getItem(storageKey + ".tab") ?? "");
+  const active = state.rows.some((row) => row.id === selected) ? selected : "";
+  function select(id: string) {
+    localStorage.setItem(storageKey + ".tab", id);
+    setSelected(id);
+  }
+  function matches(key: string) {
+    return matchesSpace(state, active, key);
+  }
+  return { state, save, assign, active, select, matches };
 }
 
-export function SpaceHeader({
-  space,
-  count,
+const all = { id: "", name: "Tous", collapsed: false };
+export function SpaceTabs({
   model,
+  onSwitch,
 }: {
-  space: Space;
-  count: number;
   model: ReturnType<typeof useSpaces>;
+  onSwitch: () => void;
 }) {
   const gt = useGT();
-  const { state, save, assign } = model;
+  const { state, save, assign, active, select } = model;
   const [editing, setEditing] = useState<"new" | "rename" | "delete" | null>(null);
-  const [over, setOver] = useState(false);
+  const [over, setOver] = useState<string | null>(null);
+  const space = state.rows.find((row) => row.id === active) ?? all;
   const index = state.rows.indexOf(space);
-  const fixed = space.id === unassigned;
-  function update(patch: Partial<Space>) {
+  const fixed = !active || active === unassigned;
+  function choose(id: string) {
+    setEditing(null);
+    onSwitch();
+    select(id);
+  }
+  function update(patch: { name: string }) {
     save({ ...state, rows: state.rows.map((row) => (row === space ? { ...row, ...patch } : row)) });
   }
   function move(delta: number) {
@@ -50,43 +64,48 @@ export function SpaceHeader({
     save({ ...state, rows });
   }
   return (
-    <li className="list-none mt-3 mb-1">
-      <div
-        className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs ${over ? "bg-primary/20" : "bg-muted/60"}`}
-        onDragOver={(e) => {
-          if (e.dataTransfer.types.includes(projectMime)) {
-            e.preventDefault();
-            e.stopPropagation();
-            setOver(true);
-          }
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          setOver(false);
-          const key = e.dataTransfer.getData(projectMime);
-          if (key) {
-            e.preventDefault();
-            e.stopPropagation();
-            assign(key, space.id);
-          }
-        }}
-      >
+    <div className="mx-1 mb-1 text-xs">
+      <div className="flex flex-wrap items-center gap-0.5 border-b border-sidebar-border pb-1">
+        {[all, ...state.rows].map((row) => (
+          <button
+            key={row.id}
+            type="button"
+            aria-pressed={active === row.id}
+            className={`max-w-full truncate rounded-md px-2 py-1 transition-colors ${over === row.id ? "bg-primary/20 ring-1 ring-primary" : active === row.id ? "bg-sidebar-row-active font-semibold text-sidebar-foreground ring-1 ring-inset ring-sidebar-border" : "text-sidebar-muted-foreground hover:bg-sidebar-row-hover"}`}
+            onClick={() => choose(row.id)}
+            onDragOver={(e) => {
+              if (row.id && e.dataTransfer.types.includes(projectMime)) {
+                e.preventDefault();
+                e.stopPropagation();
+                setOver(row.id);
+              }
+            }}
+            onDragLeave={() => setOver(null)}
+            onDrop={(e) => {
+              setOver(null);
+              const key = e.dataTransfer.getData(projectMime);
+              if (key && row.id) {
+                e.preventDefault();
+                e.stopPropagation();
+                assign(key, row.id);
+              }
+            }}
+          >
+            {row.name}
+          </button>
+        ))}
         <button
           type="button"
-          className="flex-1 truncate text-left font-semibold"
-          aria-expanded={!space.collapsed}
-          onClick={() => update({ collapsed: !space.collapsed })}
+          className="px-1"
+          aria-label={gt`Créer un groupe`}
+          onClick={() => setEditing(editing === "new" ? null : "new")}
         >
-          {space.collapsed ? "▸" : "▾"} {space.name} <span className="opacity-60">{count}</span>
+          ＋
         </button>
-        {index === 0 && (
-          <button type="button" aria-label={gt`Créer un groupe`} onClick={() => setEditing("new")}>
-            ＋
-          </button>
-        )}
         {!fixed && (
           <button
             type="button"
+            className="px-1"
             aria-label={gt`Gérer le groupe`}
             onClick={() => setEditing(editing ? null : "rename")}
           >
@@ -98,7 +117,12 @@ export function SpaceHeader({
         <div className="p-2 text-xs">
           <T>Replacer les projets dans Sans groupe ?</T>
           <div className="flex justify-between">
-            <button onClick={() => save(removeSpace(state, space.id))}>
+            <button
+              onClick={() => {
+                save(removeSpace(state, space.id));
+                choose("");
+              }}
+            >
               <T>Supprimer</T>
             </button>
             <button onClick={() => setEditing(null)}>
@@ -175,6 +199,6 @@ export function SpaceHeader({
           </form>
         )
       )}
-    </li>
+    </div>
   );
 }

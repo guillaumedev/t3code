@@ -147,20 +147,24 @@ describe("sidebar header new thread", () => {
 
     if (scenario.mode === "boring") {
       const storageKey = "atelier.project-spaces.v1";
-      stack.defer(() => localStorage.removeItem(storageKey));
+      stack.defer(() => {
+        localStorage.removeItem(storageKey);
+        localStorage.removeItem(storageKey + ".tab");
+      });
       const projectRow = screen.container.querySelector('[data-testid="sidebar-project-folder"]');
       expect(projectRow).not.toBeNull();
-      const pro = screen.getByRole("button", { name: /Pro 0/ });
+      expect(projectRow!.querySelector("select")).toBeNull();
+      const pro = screen.getByRole("button", { name: "Pro", exact: true });
       const dataTransfer = new DataTransfer();
       await act(async () => {
         projectRow!.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer }));
         pro.element().dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
       });
-      const assigned = screen.getByRole("button", { name: /Pro 1/ });
-      await userEvent.click(assigned);
+      await userEvent.click(screen.getByRole("button", { name: "Perso", exact: true }));
       expect(screen.container.querySelector('[data-testid="sidebar-project-folder"]')).toBeNull();
-      expect(localStorage.getItem(storageKey)).toContain('"collapsed":true');
-      await userEvent.click(assigned);
+      expect(localStorage.getItem(storageKey + ".tab")).toBe("perso");
+      await userEvent.click(pro);
+      expect(pro.element().getAttribute("aria-pressed")).toBe("true");
       expect(
         screen.container.querySelector('[data-testid="sidebar-project-folder"]'),
       ).not.toBeNull();

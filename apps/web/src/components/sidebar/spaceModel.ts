@@ -20,14 +20,10 @@ export function removeSpace(state: Spaces, id: string): Spaces {
   };
 }
 
-export function groupFolders<T extends { group: { projectKey: string } }>(
-  state: Spaces,
-  folders: readonly T[],
-) {
-  const buckets = new Map(state.rows.map((row) => [row.id, [] as T[]]));
-  for (const folder of folders) {
-    const target = state.assignments[folder.group.projectKey];
-    ((target && buckets.get(target)) || buckets.get(unassigned))?.push(folder);
-  }
-  return state.rows.map((row) => ({ row, folders: buckets.get(row.id) ?? [] }));
+export function matchesSpace(state: Spaces, active: string, key: string) {
+  const target = state.assignments[key];
+  return (
+    !active ||
+    active === (target && state.rows.some((row) => row.id === target) ? target : unassigned)
+  );
 }

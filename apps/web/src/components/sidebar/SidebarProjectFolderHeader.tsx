@@ -1,4 +1,4 @@
-import { projectMime, type useSpaces } from "./ProjectSpaces";
+import { projectMime } from "./ProjectSpaces";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
@@ -42,7 +42,6 @@ export function sidebarFolderRowId(projectKey: string) {
  * threads need you.
  */
 export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHeader(props: {
-  spaces?: ReturnType<typeof useSpaces>;
   group: SidebarProjectSnapshot;
   collapsed: boolean;
   hiddenThreads: readonly EnvironmentThreadShell[];
@@ -77,7 +76,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   return (
     <li
       data-testid="sidebar-project-folder"
-      draggable={!!props.spaces}
+      draggable
       onDragStart={(e) => {
         e.dataTransfer.setData(projectMime, group.projectKey);
         e.dataTransfer.effectAllowed = "move";
@@ -138,21 +137,6 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           )}
         />
       </button>
-      {props.spaces && (
-        <select
-          aria-label={gt`Groupe de ${{ project: group.displayName }}`}
-
-          className="absolute right-14 top-1/2 -translate-y-1/2 w-5 opacity-0 group-hover/project-folder:opacity-100 focus:opacity-100 bg-sidebar text-xs"
-          value={props.spaces.state.assignments[group.projectKey] ?? "none"}
-          onChange={(event) => props.spaces?.assign(group.projectKey, event.target.value)}
-        >
-          {props.spaces.state.rows.map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.name}
-            </option>
-          ))}
-        </select>
-      )}
       {/* Sits over the count, which hides on hover or focus, and left of the chevron. */}
       <span className="absolute inset-y-0 right-6 flex items-center opacity-0 focus-within:opacity-100 group-hover/project-folder:opacity-100 pointer-coarse:opacity-100">
         <SharedTooltipTrigger

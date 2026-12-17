@@ -1,20 +1,20 @@
 import { expect, test } from "vite-plus/test";
-import { groupFolders, initialSpaces, removeSpace, unassigned } from "./spaceModel";
-const folders = ["a", "b", "c", "d"].map((projectKey) => ({ group: { projectKey } }));
+import { matchesSpace, initialSpaces, removeSpace, unassigned } from "./spaceModel";
+const projects = ["a", "b", "c", "d", "e"];
 const state = { ...initialSpaces, assignments: { a: "pro", b: "perso", c: "pro", d: "unknown" } };
-test("grouping preserves project order and keeps unmatched projects visible", () => {
-  expect(groupFolders(state, folders).map((bucket) => bucket.folders)).toEqual([
-    [folders[0], folders[2]],
-    [folders[1]],
-    [folders[3]],
-  ]);
+test("tabs keep project order and include unmatched projects", () => {
+  expect(projects.filter((key) => matchesSpace(state, "", key))).toEqual(projects);
+  expect(projects.filter((key) => matchesSpace(state, "pro", key))).toEqual(["a", "c"]);
+  expect(projects.filter((key) => matchesSpace(state, unassigned, key))).toEqual(["d", "e"]);
 });
-test("removing a space keeps all projects", () => {
+test("removing a tab keeps all projects", () => {
   const next = removeSpace(state, "pro");
   expect(next.assignments).toEqual({ b: "perso", d: "unknown" });
-  expect(groupFolders(next, folders).map((bucket) => bucket.folders)).toEqual([
-    [folders[1]],
-    [folders[0], folders[2], folders[3]],
+  expect(projects.filter((key) => matchesSpace(next, unassigned, key))).toEqual([
+    "a",
+    "c",
+    "d",
+    "e",
   ]);
   expect(removeSpace(next, unassigned)).toBe(next);
 });
