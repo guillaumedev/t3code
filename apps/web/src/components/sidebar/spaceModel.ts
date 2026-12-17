@@ -1,5 +1,5 @@
-export type Space = { id: string; name: string; collapsed: boolean };
-export type Spaces = { rows: Space[]; assignments: Record<string, string> };
+export type Space = { id: string; name: string; icon?: string; collapsed: boolean };
+export type Spaces = { allIcon?: string; rows: Space[]; assignments: Record<string, string> };
 export const unassigned = "none";
 export const initialSpaces: Spaces = {
   rows: [
@@ -13,6 +13,7 @@ export const initialSpaces: Spaces = {
 export function removeSpace(state: Spaces, id: string): Spaces {
   if (id === unassigned) return state;
   return {
+    ...state,
     rows: state.rows.filter((row) => row.id !== id),
     assignments: Object.fromEntries(
       Object.entries(state.assignments).filter(([, value]) => value !== id),

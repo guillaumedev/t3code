@@ -5,11 +5,47 @@ import {
   InboxIcon,
   PlusIcon,
   EllipsisIcon,
+  StarIcon,
+  RocketIcon,
+  HeartIcon,
+  FolderIcon,
+  CodeXmlIcon,
+  GlobeIcon,
+  ServerIcon,
+  DatabaseIcon,
+  SmartphoneIcon,
+  MonitorIcon,
+  Gamepad2Icon,
+  MusicIcon,
+  CameraIcon,
+  PaletteIcon,
+  BookOpenIcon,
+  GraduationCapIcon,
+  UsersIcon,
+  Building2Icon,
+  WrenchIcon,
+  FlaskConicalIcon,
+  LightbulbIcon,
+  CoffeeIcon,
+  CarIcon,
+  PlaneIcon,
+  ShoppingBagIcon,
+  CloudIcon,
+  LockIcon,
+  ZapIcon,
+  RotateCcwIcon,
 } from "lucide-react";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
-import { matchesSpace, initialSpaces, removeSpace, unassigned, type Spaces } from "./spaceModel";
+import {
+  matchesSpace,
+  initialSpaces,
+  removeSpace,
+  unassigned,
+  type Space,
+  type Spaces,
+} from "./spaceModel";
 
 const storageKey = "atelier.project-spaces.v1";
 export const projectMime = "application/x-atelier-project";
@@ -43,18 +79,82 @@ export function useSpaces() {
   return { state, save, assign, active, select, matches };
 }
 
-const all = { id: "", name: "Tous", collapsed: false };
-function SpaceIcon({ id, name }: { id: string; name: string }) {
-  const Icon =
+const icons = [
+  ["grid", "Grille", LayoutGridIcon],
+  ["work", "Mallette", BriefcaseBusinessIcon],
+  ["home", "Maison", HouseIcon],
+  ["inbox", "Boîte de réception", InboxIcon],
+  ["folder", "Dossier", FolderIcon],
+  ["star", "Étoile", StarIcon],
+  ["rocket", "Fusée", RocketIcon],
+  ["heart", "Cœur", HeartIcon],
+  ["code", "Code", CodeXmlIcon],
+  ["web", "Web", GlobeIcon],
+  ["server", "Serveur", ServerIcon],
+  ["data", "Base de données", DatabaseIcon],
+  ["phone", "Téléphone", SmartphoneIcon],
+  ["monitor", "Écran", MonitorIcon],
+  ["game", "Jeu", Gamepad2Icon],
+  ["music", "Musique", MusicIcon],
+  ["photo", "Photo", CameraIcon],
+  ["palette", "Palette", PaletteIcon],
+  ["book", "Livre", BookOpenIcon],
+  ["study", "Études", GraduationCapIcon],
+  ["team", "Équipe", UsersIcon],
+  ["company", "Entreprise", Building2Icon],
+  ["tools", "Outils", WrenchIcon],
+  ["lab", "Labo", FlaskConicalIcon],
+  ["idea", "Idée", LightbulbIcon],
+  ["coffee", "Café", CoffeeIcon],
+  ["car", "Voiture", CarIcon],
+  ["plane", "Avion", PlaneIcon],
+  ["shop", "Boutique", ShoppingBagIcon],
+  ["cloud", "Cloud", CloudIcon],
+  ["lock", "Cadenas", LockIcon],
+  ["zap", "Éclair", ZapIcon],
+] as const;
+const choices = [["", "Par défaut", RotateCcwIcon], ...icons] as const;
+function IconPicker({ value }: { value: string }) {
+  return (
+    <div
+      data-testid="space-icon-picker"
+      className="my-2 grid max-h-40 grid-cols-[repeat(auto-fit,minmax(1.75rem,1fr))] gap-1 overflow-y-auto p-0.5"
+    >
+      {choices.map(([key, label, Icon]) => (
+        <SharedTooltipTrigger
+          key={key}
+          label={label}
+          render={
+            <label className="relative flex h-7 cursor-pointer items-center justify-center rounded-md text-sidebar-muted-foreground hover:bg-sidebar-row-hover has-checked:bg-sidebar-row-active has-checked:text-sidebar-foreground has-checked:ring-1 has-checked:ring-inset has-checked:ring-primary focus-within:ring-inset focus-within:ring-2 focus-within:ring-primary" />
+          }
+        >
+          <input
+            type="radio"
+            name="icon"
+            value={key}
+            aria-label={label}
+            defaultChecked={key === value}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+          <Icon aria-hidden className="pointer-events-none size-4" />
+        </SharedTooltipTrigger>
+      ))}
+    </div>
+  );
+}
+function SpaceIcon({ row }: { row: Space }) {
+  const { id, name } = row;
+  const fallback =
     id === ""
-      ? LayoutGridIcon
+      ? "grid"
       : id === "pro"
-        ? BriefcaseBusinessIcon
+        ? "work"
         : id === "perso"
-          ? HouseIcon
+          ? "home"
           : id === unassigned
-            ? InboxIcon
-            : null;
+            ? "inbox"
+            : "";
+  const Icon = icons.find(([key]) => key === (row.icon || fallback))?.[2];
   return Icon ? (
     <Icon aria-hidden className="size-4 pointer-events-none" />
   ) : (
@@ -75,6 +175,7 @@ export function SpaceTabs({
   const { state, save, assign, active, select } = model;
   const [editing, setEditing] = useState<"new" | "rename" | "delete" | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  const all: Space = { id: "", name: "Tous", collapsed: false, icon: state.allIcon ?? "" };
   const space = state.rows.find((row) => row.id === active) ?? all;
   const index = state.rows.indexOf(space);
   const fixed = !active || active === unassigned;
@@ -83,7 +184,7 @@ export function SpaceTabs({
     onSwitch();
     select(id);
   }
-  function update(patch: { name: string }) {
+  function update(patch: { name: string; icon: string }) {
     save({ ...state, rows: state.rows.map((row) => (row === space ? { ...row, ...patch } : row)) });
   }
   function move(delta: number) {
@@ -131,7 +232,7 @@ export function SpaceTabs({
                 />
               }
             >
-              <SpaceIcon id={row.id} name={row.name} />
+              <SpaceIcon row={row} />
             </SharedTooltipTrigger>
           ))}
         </div>
@@ -143,16 +244,14 @@ export function SpaceTabs({
         >
           <PlusIcon aria-hidden className="size-4" />
         </button>
-        {!fixed && (
-          <button
-            type="button"
-            className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-sidebar-muted-foreground hover:bg-sidebar-row-hover"
-            aria-label={gt`Gérer le groupe`}
-            onClick={() => setEditing(editing ? null : "rename")}
-          >
-            <EllipsisIcon aria-hidden className="size-4" />
-          </button>
-        )}
+        <button
+          type="button"
+          className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-sidebar-muted-foreground hover:bg-sidebar-row-hover"
+          aria-label={gt`Gérer le groupe`}
+          onClick={() => setEditing(editing ? null : "rename")}
+        >
+          <EllipsisIcon aria-hidden className="size-4" />
+        </button>
       </div>
       {editing === "delete" ? (
         <div className="p-2 text-xs">
@@ -174,12 +273,16 @@ export function SpaceTabs({
       ) : (
         editing && (
           <form
+            key={editing + active}
             className="p-2 text-xs"
             onSubmit={(e) => {
               e.preventDefault();
-              const name = String(new FormData(e.currentTarget).get("name")).trim();
+              const data = new FormData(e.currentTarget);
+              const icon = String(data.get("icon") ?? "");
+              const name = String(data.get("name") ?? space.name).trim();
               if (!name) return;
-              if (editing === "rename") update({ name });
+              if (editing === "rename" && !active) save({ ...state, allIcon: icon });
+              else if (editing === "rename") update({ name, icon });
               else
                 save({
                   ...state,
@@ -194,6 +297,7 @@ export function SpaceTabs({
                         ) +
                           1),
                       name,
+                      icon,
                       collapsed: false,
                     },
                     ...state.rows.slice(-1),
@@ -202,16 +306,18 @@ export function SpaceTabs({
               setEditing(null);
             }}
           >
-            <input
-              key={editing}
-              className="w-full rounded border p-1"
-              name="name"
-              aria-label={gt`Nom du groupe`}
-              required
-              maxLength={50}
-              placeholder={gt`Nom du groupe`}
-              defaultValue={editing === "rename" ? space.name : ""}
-            />
+            {(editing === "new" || !fixed) && (
+              <input
+                className="w-full rounded border p-1"
+                name="name"
+                aria-label={gt`Nom du groupe`}
+                required
+                maxLength={50}
+                placeholder={gt`Nom du groupe`}
+                defaultValue={editing === "rename" ? space.name : ""}
+              />
+            )}
+            <IconPicker value={editing === "rename" ? (space.icon ?? "") : ""} />
             <div className="flex justify-between mt-1">
               <button type="submit">
                 <T>Valider</T>
@@ -219,7 +325,7 @@ export function SpaceTabs({
               <button type="button" onClick={() => setEditing(null)}>
                 <T>Annuler</T>
               </button>
-              {editing === "rename" && (
+              {editing === "rename" && !fixed && (
                 <>
                   {index > 0 && (
                     <button type="button" aria-label={gt`Monter`} onClick={() => move(-1)}>
