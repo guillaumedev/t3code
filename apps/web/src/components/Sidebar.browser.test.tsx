@@ -155,6 +155,18 @@ describe("sidebar header new thread", () => {
       expect(projectRow).not.toBeNull();
       expect(projectRow!.querySelector("select")).toBeNull();
       const pro = screen.getByRole("button", { name: "Pro", exact: true });
+      const style = document.createElement("style");
+      style.textContent = appCss;
+      document.head.append(style);
+      stack.defer(() => style.remove());
+      const strip = screen.getByTestId("space-tabs").element() as HTMLElement;
+      strip.style.maxWidth = "80px";
+      const tabs = Array.from(strip.querySelectorAll("button"));
+      expect(tabs.length).toBe(4);
+      expect(new Set(tabs.map((tab) => tab.offsetTop)).size).toBe(1);
+      expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth);
+      expect(pro.element().querySelector("svg")).not.toBeNull();
+      strip.style.maxWidth = "";
       const dataTransfer = new DataTransfer();
       await act(async () => {
         projectRow!.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer }));

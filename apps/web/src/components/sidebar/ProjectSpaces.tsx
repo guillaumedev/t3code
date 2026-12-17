@@ -1,3 +1,12 @@
+import {
+  LayoutGridIcon,
+  BriefcaseBusinessIcon,
+  HouseIcon,
+  InboxIcon,
+  PlusIcon,
+  EllipsisIcon,
+} from "lucide-react";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 import { matchesSpace, initialSpaces, removeSpace, unassigned, type Spaces } from "./spaceModel";
@@ -35,6 +44,26 @@ export function useSpaces() {
 }
 
 const all = { id: "", name: "Tous", collapsed: false };
+function SpaceIcon({ id, name }: { id: string; name: string }) {
+  const Icon =
+    id === ""
+      ? LayoutGridIcon
+      : id === "pro"
+        ? BriefcaseBusinessIcon
+        : id === "perso"
+          ? HouseIcon
+          : id === unassigned
+            ? InboxIcon
+            : null;
+  return Icon ? (
+    <Icon aria-hidden className="size-4 pointer-events-none" />
+  ) : (
+    <span aria-hidden className="pointer-events-none font-semibold">
+      {Array.from(name).slice(0, 2).join("").toUpperCase()}
+    </span>
+  );
+}
+
 export function SpaceTabs({
   model,
   onSwitch,
@@ -64,52 +93,64 @@ export function SpaceTabs({
     save({ ...state, rows });
   }
   return (
-    <div className="mx-1 mb-1 text-xs">
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-sidebar-border pb-1">
-        {[all, ...state.rows].map((row) => (
-          <button
-            key={row.id}
-            type="button"
-            aria-pressed={active === row.id}
-            className={`max-w-full truncate rounded-md px-2 py-1 transition-colors ${over === row.id ? "bg-primary/20 ring-1 ring-primary" : active === row.id ? "bg-sidebar-row-active font-semibold text-sidebar-foreground ring-1 ring-inset ring-sidebar-border" : "text-sidebar-muted-foreground hover:bg-sidebar-row-hover"}`}
-            onClick={() => choose(row.id)}
-            onDragOver={(e) => {
-              if (row.id && e.dataTransfer.types.includes(projectMime)) {
-                e.preventDefault();
-                e.stopPropagation();
-                setOver(row.id);
+    <div className="mx-1 mb-1 min-w-0 text-xs">
+      <div className="flex min-w-0 flex-nowrap items-center gap-0.5 border-b border-sidebar-border pb-1">
+        <div
+          data-testid="space-tabs"
+          className="flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-x-auto [scrollbar-width:none]"
+        >
+          {[all, ...state.rows].map((row) => (
+            <SharedTooltipTrigger
+              key={row.id}
+              label={row.name}
+              side="bottom"
+              render={
+                <button
+                  aria-label={row.name}
+                  type="button"
+                  aria-pressed={active === row.id}
+                  className={`inline-flex h-7 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${over === row.id ? "bg-primary/20 ring-1 ring-inset ring-primary" : active === row.id ? "bg-sidebar-row-active font-semibold text-sidebar-foreground ring-1 ring-inset ring-sidebar-border" : "text-sidebar-muted-foreground hover:bg-sidebar-row-hover"}`}
+                  onClick={() => choose(row.id)}
+                  onDragOver={(e) => {
+                    if (row.id && e.dataTransfer.types.includes(projectMime)) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setOver(row.id);
+                    }
+                  }}
+                  onDragLeave={() => setOver(null)}
+                  onDrop={(e) => {
+                    setOver(null);
+                    const key = e.dataTransfer.getData(projectMime);
+                    if (key && row.id) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      assign(key, row.id);
+                    }
+                  }}
+                />
               }
-            }}
-            onDragLeave={() => setOver(null)}
-            onDrop={(e) => {
-              setOver(null);
-              const key = e.dataTransfer.getData(projectMime);
-              if (key && row.id) {
-                e.preventDefault();
-                e.stopPropagation();
-                assign(key, row.id);
-              }
-            }}
-          >
-            {row.name}
-          </button>
-        ))}
+            >
+              <SpaceIcon id={row.id} name={row.name} />
+            </SharedTooltipTrigger>
+          ))}
+        </div>
         <button
           type="button"
-          className="px-1"
+          className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-sidebar-muted-foreground hover:bg-sidebar-row-hover"
           aria-label={gt`Créer un groupe`}
           onClick={() => setEditing(editing === "new" ? null : "new")}
         >
-          ＋
+          <PlusIcon aria-hidden className="size-4" />
         </button>
         {!fixed && (
           <button
             type="button"
-            className="px-1"
+            className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-sidebar-muted-foreground hover:bg-sidebar-row-hover"
             aria-label={gt`Gérer le groupe`}
             onClick={() => setEditing(editing ? null : "rename")}
           >
-            •••
+            <EllipsisIcon aria-hidden className="size-4" />
           </button>
         )}
       </div>
