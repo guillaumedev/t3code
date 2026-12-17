@@ -1,4 +1,5 @@
 import {
+  CheckIcon,
   LayoutGridIcon,
   BriefcaseBusinessIcon,
   HouseIcon,
@@ -114,32 +115,95 @@ const icons = [
   ["zap", "Éclair", ZapIcon],
 ] as const;
 const choices = [["", "Par défaut", RotateCcwIcon], ...icons] as const;
-function IconPicker({ value }: { value: string }) {
+const colors = [
+  ["", "Couleur du thème", "inherit"],
+  ["red", "Rouge", "light-dark(#b91c1c, #fca5a5)"],
+  ["orange", "Orange", "light-dark(#c2410c, #fdba74)"],
+  ["amber", "Ambre", "light-dark(#a16207, #fcd34d)"],
+  ["lime", "Citron vert", "light-dark(#4d7c0f, #bef264)"],
+  ["green", "Vert", "light-dark(#15803d, #86efac)"],
+  ["teal", "Turquoise", "light-dark(#0f766e, #5eead4)"],
+  ["cyan", "Cyan", "light-dark(#0e7490, #67e8f9)"],
+  ["blue", "Bleu", "light-dark(#1d4ed8, #93c5fd)"],
+  ["indigo", "Indigo", "light-dark(#4338ca, #a5b4fc)"],
+  ["violet", "Violet", "light-dark(#7e22ce, #d8b4fe)"],
+  ["pink", "Rose", "light-dark(#be185d, #f9a8d4)"],
+  ["gray", "Gris", "light-dark(#475569, #cbd5e1)"],
+] as const;
+function iconColor(key?: string) {
+  return colors.find(([id]) => id === key)?.[2];
+}
+function IconPicker({ value, initialColor }: { value: string; initialColor: string }) {
+  const [color, setColor] = useState(initialColor);
   return (
-    <div
-      data-testid="space-icon-picker"
-      className="my-2 grid max-h-40 grid-cols-[repeat(auto-fit,minmax(1.75rem,1fr))] gap-1 overflow-y-auto p-0.5"
-    >
-      {choices.map(([key, label, Icon]) => (
-        <SharedTooltipTrigger
-          key={key}
-          label={label}
-          render={
-            <label className="relative flex h-7 cursor-pointer items-center justify-center rounded-md text-sidebar-muted-foreground hover:bg-sidebar-row-hover has-checked:bg-sidebar-row-active has-checked:text-sidebar-foreground has-checked:ring-1 has-checked:ring-inset has-checked:ring-primary focus-within:ring-inset focus-within:ring-2 focus-within:ring-primary" />
-          }
-        >
-          <input
-            type="radio"
-            name="icon"
-            value={key}
-            aria-label={label}
-            defaultChecked={key === value}
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-          />
-          <Icon aria-hidden className="pointer-events-none size-4" />
-        </SharedTooltipTrigger>
-      ))}
-    </div>
+    <>
+      <div data-testid="space-color-picker" className="mt-2 flex flex-wrap gap-1">
+        {colors.map(([key, label, paint]) => (
+          <SharedTooltipTrigger
+            key={key}
+            label={label}
+            render={
+              <label className="relative inline-flex size-6 cursor-pointer items-center justify-center rounded-full has-checked:ring-1 has-checked:ring-inset has-checked:ring-sidebar-foreground focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary" />
+            }
+          >
+            <input
+              type="radio"
+              name="color"
+              value={key}
+              checked={color === key}
+              onChange={() => setColor(key)}
+              aria-label={label}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+            {key ? (
+              <span
+                className="pointer-events-none inline-flex size-4 items-center justify-center rounded-full"
+                style={{ backgroundColor: paint }}
+              >
+                {color === key && (
+                  <CheckIcon
+                    aria-hidden
+                    strokeWidth={3}
+                    className="size-3"
+                    style={{ color: "light-dark(white, black)" }}
+                  />
+                )}
+              </span>
+            ) : (
+              <RotateCcwIcon aria-hidden className="pointer-events-none size-4" />
+            )}
+          </SharedTooltipTrigger>
+        ))}
+      </div>
+      <div
+        data-testid="space-icon-picker"
+        className="my-2 grid max-h-40 grid-cols-[repeat(auto-fit,minmax(1.75rem,1fr))] gap-1 overflow-y-auto p-0.5"
+      >
+        {choices.map(([key, label, Icon]) => (
+          <SharedTooltipTrigger
+            key={key}
+            label={label}
+            render={
+              <label className="relative flex h-7 cursor-pointer items-center justify-center rounded-md text-sidebar-muted-foreground hover:bg-sidebar-row-hover has-checked:bg-sidebar-row-active has-checked:text-sidebar-foreground has-checked:ring-1 has-checked:ring-inset has-checked:ring-primary focus-within:ring-inset focus-within:ring-2 focus-within:ring-primary" />
+            }
+          >
+            <input
+              type="radio"
+              name="icon"
+              value={key}
+              aria-label={label}
+              defaultChecked={key === value}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+            <Icon
+              aria-hidden
+              className="pointer-events-none size-4"
+              style={{ color: iconColor(color) }}
+            />
+          </SharedTooltipTrigger>
+        ))}
+      </div>
+    </>
   );
 }
 function SpaceIcon({ row }: { row: Space }) {
@@ -156,9 +220,17 @@ function SpaceIcon({ row }: { row: Space }) {
             : "";
   const Icon = icons.find(([key]) => key === (row.icon || fallback))?.[2];
   return Icon ? (
-    <Icon aria-hidden className="size-4 pointer-events-none" />
+    <Icon
+      aria-hidden
+      className="size-4 pointer-events-none"
+      style={{ color: iconColor(row.color) }}
+    />
   ) : (
-    <span aria-hidden className="pointer-events-none font-semibold">
+    <span
+      aria-hidden
+      className="pointer-events-none font-semibold"
+      style={{ color: iconColor(row.color) }}
+    >
       {Array.from(name).slice(0, 2).join("").toUpperCase()}
     </span>
   );
@@ -175,7 +247,13 @@ export function SpaceTabs({
   const { state, save, assign, active, select } = model;
   const [editing, setEditing] = useState<"new" | "rename" | "delete" | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  const all: Space = { id: "", name: "Tous", collapsed: false, icon: state.allIcon ?? "" };
+  const all: Space = {
+    id: "",
+    name: "Tous",
+    collapsed: false,
+    icon: state.allIcon ?? "",
+    color: state.allColor ?? "",
+  };
   const space = state.rows.find((row) => row.id === active) ?? all;
   const index = state.rows.indexOf(space);
   const fixed = !active || active === unassigned;
@@ -184,7 +262,7 @@ export function SpaceTabs({
     onSwitch();
     select(id);
   }
-  function update(patch: { name: string; icon: string }) {
+  function update(patch: { name: string; icon: string; color: string }) {
     save({ ...state, rows: state.rows.map((row) => (row === space ? { ...row, ...patch } : row)) });
   }
   function move(delta: number) {
@@ -279,10 +357,12 @@ export function SpaceTabs({
               e.preventDefault();
               const data = new FormData(e.currentTarget);
               const icon = String(data.get("icon") ?? "");
+              const color = String(data.get("color") ?? "");
               const name = String(data.get("name") ?? space.name).trim();
               if (!name) return;
-              if (editing === "rename" && !active) save({ ...state, allIcon: icon });
-              else if (editing === "rename") update({ name, icon });
+              if (editing === "rename" && !active)
+                save({ ...state, allIcon: icon, allColor: color });
+              else if (editing === "rename") update({ name, icon, color });
               else
                 save({
                   ...state,
@@ -298,6 +378,7 @@ export function SpaceTabs({
                           1),
                       name,
                       icon,
+                      color,
                       collapsed: false,
                     },
                     ...state.rows.slice(-1),
@@ -317,7 +398,10 @@ export function SpaceTabs({
                 defaultValue={editing === "rename" ? space.name : ""}
               />
             )}
-            <IconPicker value={editing === "rename" ? (space.icon ?? "") : ""} />
+            <IconPicker
+              initialColor={editing === "rename" ? (space.color ?? "") : ""}
+              value={editing === "rename" ? (space.icon ?? "") : ""}
+            />
             <div className="flex justify-between mt-1">
               <button type="submit">
                 <T>Valider</T>

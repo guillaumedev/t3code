@@ -1,5 +1,10 @@
-export type Space = { id: string; name: string; icon?: string; collapsed: boolean };
-export type Spaces = { allIcon?: string; rows: Space[]; assignments: Record<string, string> };
+export type Space = { id: string; name: string; icon?: string; color?: string; collapsed: boolean };
+export type Spaces = {
+  allIcon?: string;
+  allColor?: string;
+  rows: Space[];
+  assignments: Record<string, string>;
+};
 export const unassigned = "none";
 export const initialSpaces: Spaces = {
   rows: [

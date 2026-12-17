@@ -181,21 +181,39 @@ describe("sidebar header new thread", () => {
       await userEvent.click(manage);
       const rocket = screen.getByRole("radio", { name: "Fusée" });
       await userEvent.click(rocket);
+      const blue = screen.getByRole("radio", { name: "Bleu", exact: true });
+      await userEvent.click(blue);
       await userEvent.click(screen.getByRole("button", { name: "Valider" }));
       expect(pro.element().querySelector(".lucide-rocket")).not.toBeNull();
       expect(localStorage.getItem(storageKey)).toContain('"icon":"rocket"');
       await userEvent.click(manage);
       expect((rocket.element() as HTMLInputElement).checked).toBe(true);
+      expect((blue.element() as HTMLInputElement).checked).toBe(true);
+      await userEvent.click(screen.getByRole("radio", { name: "Couleur du thème" }));
       await userEvent.click(screen.getByRole("button", { name: "Annuler" }));
       await userEvent.click(screen.getByRole("button", { name: "Créer un groupe" }));
       await userEvent.fill(screen.getByRole("textbox", { name: "Nom du groupe" }), "Test Club");
       await userEvent.click(screen.getByRole("radio", { name: "Étoile" }));
+      await userEvent.click(screen.getByRole("radio", { name: "Rose", exact: true }));
       await userEvent.click(screen.getByRole("button", { name: "Valider" }));
       await screen.rerender(
         <SidebarProvider key="reloaded">
           <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
         </SidebarProvider>,
       );
+      const restored = screen.getByTestId("space-tabs").element() as HTMLElement;
+      const rocketIcon = pro.element().querySelector(".lucide-rocket")!;
+      const star = screen
+        .getByRole("button", { name: "Test Club" })
+        .element()
+        .querySelector(".lucide-star")!;
+      restored.style.colorScheme = "light";
+      expect(getComputedStyle(rocketIcon).color).toBe("rgb(29, 78, 216)");
+      expect(getComputedStyle(star).color).toBe("rgb(190, 24, 93)");
+      restored.style.colorScheme = "dark";
+      expect(getComputedStyle(rocketIcon).color).toBe("rgb(147, 197, 253)");
+      expect(getComputedStyle(star).color).toBe("rgb(249, 168, 212)");
+      restored.style.colorScheme = "";
       expect(pro.element().querySelector(".lucide-rocket")).not.toBeNull();
       expect(
         screen.getByRole("button", { name: "Test Club" }).element().querySelector(".lucide-star"),
