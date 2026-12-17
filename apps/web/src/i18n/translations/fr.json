@@ -23528,5 +23528,15 @@
   "020d18c320e5dd3f": "Descendre",
   "f706aecb14cff5d5": ["Entrée : ", ["tokens"], ", ", ["cached"], " en cache"],
   "4dfea773d58f15a8": ["Entrée : ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Sortie : ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Sortie : ", ["tokens"]],
+  "2ca9735975a751c2": "Créer un groupe",
+  "d3665e30de72f3c9": "Gérer le groupe",
+  "2d27fdd42a3c3768": "Nom du groupe",
+  "e76668cc6646d37e": "Monter",
+  "7ca4639509096417": "Descendre",
+  "221dc7309447beb7": "Replacer les projets dans Sans groupe ?",
+  "3cd5ee4b71789bcf": "Supprimer",
+  "7e2e472cb1c5f126": "Annuler",
+  "8a1f7561bc810282": "Valider",
+  "b07f5af66f3c64bc": ["Groupe de ", ["project"]]
 }
