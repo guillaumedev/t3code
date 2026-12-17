@@ -2,6 +2,9 @@ import type * as NodeNet from "node:net";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+// Persisted in Codex rollouts. Launch and resume must use the same provider ID.
+export const MANAGED_MODEL_PROVIDER = "openai_token_sharing";
+
 export const Request = Schema.Struct({
   version: Schema.Literal(1),
   instanceId: Schema.NonEmptyString,

@@ -1457,7 +1457,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
   });
 
   const makeCodexReplayHarness = (
-    transcript: CodexReplay.CodexAppServerReplayTranscript,
+    transcript: CodexReplay.CodexAppServerReplayTranscript & { readonly settings?: CodexSettings },
     onEvent: (event: ProviderAdapter.ProviderAdapterV2Event) => Effect.Effect<unknown> = () =>
       Effect.void,
     onRequest: (method: string, params: unknown) => Effect.Effect<void> = () => Effect.void,
@@ -1528,7 +1528,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       };
       const adapter = yield* CodexAdapterV2.makeCodexAdapterV2({
         instanceId: CodexAdapterV2.CODEX_DEFAULT_INSTANCE_ID,
-        settings: DEFAULT_CODEX_SETTINGS,
+        settings: transcript.settings ?? DEFAULT_CODEX_SETTINGS,
         environment: {},
         clientFactory,
         ...(onUsageLimits ? { onUsageLimits } : {}),
@@ -4863,7 +4863,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
   );
 
   // regression: a thread loaded without its effort ignored a higher turn/start effort
-  it.effect("resumes and forks a thread at the selected reasoning effort", () =>
+  it.effect("resumes and forks with the managed provider and selected reasoning effort", () =>
     Effect.gen(function* () {
       const nativeThreadId = "effort-source";
       const config = { ...CodexAdapterV2.CODEX_THREAD_CONFIG, model_reasoning_effort: "high" };
@@ -4887,7 +4887,12 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           ...exchange(
             3,
             "thread/resume",
-            { threadId: nativeThreadId, excludeTurns: true, config },
+            {
+              threadId: nativeThreadId,
+              modelProvider: "openai_token_sharing",
+              excludeTurns: true,
+              config,
+            },
             { thread: { id: nativeThreadId, updatedAt: 1782622450 } },
           ),
           ...exchange(
@@ -4895,6 +4900,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             "thread/fork",
             {
               threadId: nativeThreadId,
+              modelProvider: "openai_token_sharing",
               lastTurnId: "native-turn-first",
               excludeTurns: true,
               config,
@@ -4906,7 +4912,10 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           ),
         ],
       });
-      const harness = yield* makeCodexReplayHarness(transcript);
+      const harness = yield* makeCodexReplayHarness({
+        ...transcript,
+        settings: { ...DEFAULT_CODEX_SETTINGS, setupMode: "managed" },
+      });
       const modelSelection = {
         ...CODEX_TEST_MODEL_SELECTION,
         options: [{ id: "reasoningEffort", value: "high" }],
