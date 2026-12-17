@@ -2,9 +2,11 @@
 
 Fork personnel non officiel de [T3 Code](https://github.com/pingdotgg/t3code), sans affiliation avec T3 Tools. Licence [MIT](LICENSE). La branche [custom](../../tree/custom) contient les changements basés sur la version stable 0.1.16. La branche main pilote les compilations. Les workflows de déploiement hérités sont archivés dans .github/upstream-workflows.
 
-## Groupes locaux
+## Onglets de projets
 
-Dans Settings → Labs, activer Boring sidebar (group by project). Glisser le titre d’un projet sur Pro ou Perso, ou choisir le groupe au survol du projet. Le bouton ＋ crée un groupe. Le menu ••• permet de le renommer, de le déplacer ou de le supprimer. La suppression remet les projets dans Sans groupe. Les conversations épinglées restent dans leur section. Les groupes sont enregistrés dans le stockage local du client. Ce classement ne crée aucune séparation des droits d’accès.
+Activer Settings → Labs → Boring sidebar (group by project). Dans Tous, faire glisser le titre d’un projet sur Pro, Perso ou Sans groupe. Cliquer sur un onglet pour afficher les projets correspondants. Le classement et le dernier onglet sélectionné restent enregistrés sur cet appareil.
+
+Le bouton ＋ crée un onglet. Sélectionner un onglet personnalisé puis ouvrir ••• pour le renommer, le déplacer ou le supprimer. La suppression remet les projets dans Sans groupe. Ce classement ne modifie ni les répertoires ni les droits d’accès.
 
 ## Utilisation sur Mac
 
